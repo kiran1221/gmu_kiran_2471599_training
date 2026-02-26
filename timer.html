@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Typing Text</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .timer-box {
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body class="bg-light">
+
+<div class="container mt-5 p-4 bg-white rounded">
+  <h2 class="text-center mb-4">Typing Text</h2>
+
+  <!-- Clock -->
+  <div class="text-center timer-box">
+    Clock: <span id="clock">--:--:--</span>
+  </div>
+
+  <!-- Timer -->
+  <div class="text-center timer-box">
+    Timer: <span id="timer">00:00:00</span>
+  </div>
+
+  <!-- Text Area -->
+  <div class="mb-3">
+    <input id="typingArea" type="text" class="form-control" placeholder="Start typing here..." />
+  </div>
+
+  <!-- Summary -->
+  <div class="summary p-3 border rounded bg-light mb-3">
+    <p>Words Typed Per Second: <span id="wordsPerSec">0</span></p>
+    <p>Chars Typed Per Second: <span id="charsPerSec">0</span></p>
+    <p>Sentences Typed Per Second: <span id="sentencesPerSec">0</span></p>
+  </div>
+
+  <!-- Reset Button -->
+  <div class="text-center">
+    <button id="resetBtn" class="btn btn-secondary">RESET</button>
+  </div>
+</div>
+
+<script>
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById("clock").textContent = now.toLocaleTimeString();
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Timer
+  let startTime, endTime, timerInterval;
+
+  function startTimer() {
+    startTime = new Date();
+    timerInterval = setInterval(updateTimer, 1000);
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+    endTime = new Date();
+    calculateMetrics();
+  }
+
+  function updateTimer() {
+    const elapsed = Math.floor((new Date() - startTime) / 1000);
+    const hrs = String(Math.floor(elapsed / 3600)).padStart(2, "0");
+    const mins = String(Math.floor((elapsed % 3600) / 60)).padStart(2, "0");
+    const secs = String(elapsed % 60).padStart(2, "0");
+    document.getElementById("timer").textContent = `${hrs}:${mins}:${secs}`;
+  }
+
+  function calculateMetrics() {
+    const elapsedSeconds = (endTime - startTime) / 1000;
+    const text = document.getElementById("typingArea").value.trim();
+
+    const words = text.split(/\s+/).filter(Boolean).length;
+    const chars = text.length;
+    const sentences = text.split(/[.!?]/).filter(Boolean).length;
+
+    document.getElementById("wordsPerSec").textContent = (words / elapsedSeconds).toFixed(2);
+    document.getElementById("charsPerSec").textContent = (chars / elapsedSeconds).toFixed(2);
+    document.getElementById("sentencesPerSec").textContent = (sentences / elapsedSeconds).toFixed(2);
+  }
+
+  function resetAssessment() {
+    clearInterval(timerInterval);
+    document.getElementById("timer").textContent = "00:00:00";
+    document.getElementById("wordsPerSec").textContent = "0";
+    document.getElementById("charsPerSec").textContent = "0";
+    document.getElementById("sentencesPerSec").textContent = "0";
+    document.getElementById("typingArea").value = "";
+  }
+
+  // Event Listeners
+  const inpEle = document.getElementById("typingArea");
+  inpEle.addEventListener("focus", startTimer);
+  inpEle.addEventListener("blur", stopTimer);
+  document.getElementById("resetBtn").addEventListener("click", resetAssessment);
+</script>
+
+</body>
+</html>
